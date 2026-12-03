@@ -9,6 +9,11 @@ def save_to_csv(cipher,filename="cipher_data.csv"):
     else:
         keyword=None
     is_encrypted=cipher.is_encrypted
-try:
-    with open(filename,"w",newline="",encoding="utf-8") as f:
-        csv.writer(f)
+    try:
+        with open(filename,"w",newline="",encoding="utf-8") as f:
+            writer=csv.writer(f)
+            writer.writerow(["cipher_type","text","shift","keyword","is_encrypted"])
+            writer.writerow([cipher_type,text,shift,keyword,is_encrypted])
+    except Exception as e :
+        print(f"Error saving to csv ({filename}):{e}")
+    
