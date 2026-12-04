@@ -1,5 +1,23 @@
 from classes import Base_cipher,Advanced_cipher
 import csv
+def _parse_keyword(raw_keyword):
+    if raw_keyword is None:
+        return None
+    cleaned = raw_keyword.strip()
+    if cleaned == "" or cleaned == "None":
+        return None
+    return cleaned
+def _parse_bool(raw_value):
+    if isinstance(raw_value, bool):
+        return raw_value
+    return str(raw_value).strip().lower() == "true"
+def _build_cipher(cipher_type, text, shift, keyword, is_encrypted):
+    if keyword is not None:
+        cipher_obj = Advanced_cipher(text, shift, keyword)
+    else:
+        cipher_obj = Base_cipher(text, shift)
+    cipher_obj.is_encrypted = is_encrypted
+    return cipher_obj
 def save_to_csv(cipher,filename="cipher_data.csv"):
     cipher_type=cipher.cipher_type
     text=cipher.get_text()
@@ -25,17 +43,9 @@ def load_from_csv(filename="cipher_data.csv"):
                 type=row["cipher_type"]
                 text=row["text"]
                 shift=int(row["shift"])
-                raw_keyword=row["keyword"]
-                if raw_keyword=="" or raw_keyword=="None":
-                        keyword=None
-                else:
-                        keyword=raw_keyword
-                is_encrypted=row["is_encrypted"]=="True"
-                if keyword is not None:
-                     cipher_obj=Advanced_cipher(text,shift,keyword)
-                else:
-                     cipher_obj=Base_cipher(text,shift)
-                cipher_obj.is_encrypted=is_encrypted
+                keyword=_parse_keyword(row["keyword"])
+                is_encrypted=_parse_bool(row["is_encrypted"])
+                cipher_obj=_build_cipher(type,text,shift,keyword,is_encrypted)
                 messages_log[idx]=cipher_obj
     except FileNotFoundError:
         print("The file not found")
