@@ -40,15 +40,15 @@ def load_from_csv(filename="cipher_data.csv"):
         with open(filename,"r",newline="",encoding="utf-8") as f:
             read=csv.DictReader(f)
             for idx,row in enumerate(read,start=1):
-                type=row["cipher_type"]
+                cipher_type=row["cipher_type"]
                 text=row["text"]
                 shift=int(row["shift"])
                 keyword=_parse_keyword(row["keyword"])
                 is_encrypted=_parse_bool(row["is_encrypted"])
-                cipher_obj=_build_cipher(type,text,shift,keyword,is_encrypted)
+                cipher_obj=_build_cipher(cipher_type,text,shift,keyword,is_encrypted)
                 messages_log[idx]=cipher_obj
     except FileNotFoundError:
         print("The file not found")
     except Exception as e:
-         print(f"Failed to load data from ({filename}):{e}")
+        print(f"Failed to load data from ({filename}):{e}")
     return  messages_log
